@@ -21,6 +21,16 @@ local ADDON, ns = ...
 local fixes = { installed = false, reordered = 0, trimmed = 0, closed = 0, missing = {} }
 ns.fixes = fixes
 
+-- Dessins en cours. Un dessin plante ne rend jamais la main : on l'oublie apres 20 s.
+fixes.drawing = {}
+function fixes.Drawing()
+  local now, busy = GetTime(), false
+  for mark, since in pairs(fixes.drawing) do
+    if now - since > 20 then fixes.drawing[mark] = nil else busy = true end
+  end
+  return busy
+end
+
 local OVER = 5       -- niveaux au-dessus de la quete a partir desquels un mob est cache
 
 local function Module(name)
@@ -184,6 +194,28 @@ function fixes.Install()
     end
   else
     fixes.missing[#fixes.missing + 1] = "ordre des objectifs"
+  end
+
+  -- Les quetes de Forever sont cachees ici : Questie connait deja sa base et
+  -- le journal, mais n'a encore rien dessine.
+  if QuestieQuest.Initialize then
+    local original = QuestieQuest.Initialize
+    QuestieQuest.Initialize = function(...)
+      original(...)
+      if ns.ghosts and ns.ghosts.Early then pcall(ns.ghosts.Early) end
+    end
+  end
+
+  -- Savoir quand Questie est en train de poser des points. Pas de pcall : le
+  -- dessin s'interrompt et reprend, ce que pcall interdit.
+  if QuestieQuest.PopulateObjective then
+    local original = QuestieQuest.PopulateObjective
+    QuestieQuest.PopulateObjective = function(...)
+      local mark = {}
+      fixes.drawing[mark] = GetTime()
+      original(...)
+      fixes.drawing[mark] = nil
+    end
   end
 
   local calls = QuestieQuest.private and QuestieQuest.private.objectiveSpawnListCallTable

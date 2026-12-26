@@ -2,7 +2,7 @@
 ## Title: |cff33ff99Octo|rQuests
 ## Notes: Ajoute les quetes custom d'Octo a Questie
 ## Author: Tahkos
-## Version: 2.1.0
+## Version: 2.1.1
 ## Category: Quests
 ## Dependencies: QuestieDB
 ## OptionalDeps: Questie

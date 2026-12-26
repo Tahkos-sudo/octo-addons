@@ -158,7 +158,7 @@ function ghosts.Ready()
   return Questie and Questie.started == true and Corrections() ~= nil
 end
 
-local function Redraw()
+local function RedrawNow()
   local ok, mod = pcall(QuestieLoader.ImportModule, QuestieLoader, "QuestieQuest")
   if ok and type(mod) == "table" and type(mod.SmoothReset) == "function" then
     pcall(mod.SmoothReset, mod)
@@ -167,11 +167,34 @@ local function Redraw()
   return false
 end
 
+-- Tout redessiner vide les points de chaque quete. Si Questie est justement
+-- en train de les poser, il tombe sur une table vide et affiche une erreur
+-- (QuestieQuest.lua, _DrawObjectiveIcons). On attend donc qu'il ait fini.
+local waiting = false
+local function Redraw()
+  if waiting then return end
+  if not (C_Timer and C_Timer.After and ns.fixes and ns.fixes.Drawing) then return RedrawNow() end
+  waiting = true
+  local idle, tries = 0, 0
+  local function Look()
+    tries = tries + 1
+    idle = ns.fixes.Drawing() and 0 or idle + 1
+    if idle >= 3 or tries >= 60 then
+      waiting = false
+      RedrawNow()
+    else
+      C_Timer.After(0.5, Look)
+    end
+  end
+  C_Timer.After(0.5, Look)
+end
+
 --[[-------------------------------------------------------------------------
   Masquage
 ---------------------------------------------------------------------------]]
 
-function ghosts.Apply(verbose)
+-- early : Questie n'a encore rien dessine, il n'y a donc rien a redessiner.
+function ghosts.Apply(verbose, early)
   if ghosts.count > 0 then return true end      -- deja fait
 
   local corr = Corrections()
@@ -247,7 +270,7 @@ function ghosts.Apply(verbose)
             spared > 0 and (", %d epargnees car dans ton journal"):format(spared) or "",
             zoned > 0 and (", %d gardees car en zone d'Octo"):format(zoned) or "")
 
-  if n > 0 then Redraw() end
+  if n > 0 and not early then Redraw() end
   if verbose then Print(ghosts.status .. ".") end
   return true
 end
@@ -444,6 +467,12 @@ end
 ---------------------------------------------------------------------------]]
 
 local tries = 0
+
+-- Appele par Fixes.lua pendant le demarrage de Questie, avant son premier dessin.
+function ghosts.Early()
+  if OctoQuestsDB and OctoQuestsDB.hideGhosts == false then return end
+  ghosts.Apply(true, true)
+end
 
 function ghosts.Start()
   OctoQuestsDB = OctoQuestsDB or {}

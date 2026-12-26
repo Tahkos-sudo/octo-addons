@@ -1,5 +1,9 @@
 # Changelog
 
+## OctoQuests 2.1.1
+
+- Fixes a Questie error at login (QuestieQuest.lua, "attempt to index field '?'"): the quests of Forever are now hidden before Questie draws anything, instead of asking it to redraw while it was still drawing.
+
 ## Cursive Octo 2.5
 
 - Clicking a row to target is gone: the client does not allow it. Pointing at a row still lights its enemy up.
