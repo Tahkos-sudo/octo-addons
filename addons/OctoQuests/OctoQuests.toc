@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: |cff33ff99Octo|rQuests
+## Notes: Ajoute les quetes custom d'Octo a Questie
+## Author: Tahkos
+## Version: 2.1.0
+## Category: Quests
+## Dependencies: QuestieDB
+## OptionalDeps: Questie
+## SavedVariables: OctoQuestsDB
+## X-QuestieDB-Contract: 6
+
+QuestData.lua
+NpcData.lua
+ObjectData.lua
+ItemData.lua
+Whitelist.lua
+
+ZoneData.lua
+ZoneBridge.lua
+
+Ghosts.lua
+Fixes.lua
+Core.lua

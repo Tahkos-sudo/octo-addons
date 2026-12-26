@@ -1,0 +1,3 @@
+-- Rempli par Jouer.bat : les persos de tes autres comptes.
+local _, ns = ...
+ns.others = {}

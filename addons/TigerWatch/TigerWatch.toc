@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: TigerWatch
+## Notes: Tiger's Fury, Rake et Rip avec timers, deplacables. Version OctoForever.
+## Author: Tahkos
+## Version: 5.2.0
+## SavedVariables: TigerWatchDB
+
+TigerWatch.lua

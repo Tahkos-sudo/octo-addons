@@ -1,0 +1,4 @@
+<Bindings>
+	<Binding name="CLICK RinseHover1:LeftButton" category="Rinse"/>
+	<Binding name="CLICK RinseHover2:LeftButton" category="Rinse"/>
+</Bindings>

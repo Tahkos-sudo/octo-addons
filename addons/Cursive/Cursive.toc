@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Cursive Octo
+## Version: 2.4
+## Notes: Your DoTs on every enemy. /cursive for options.
+## Author: Shagu, Pepopo, Wayoff333, OEVG. OctoForever version: Tahkos
+## SavedVariables: CursiveOctoDB
+
+Cursive.lua

@@ -1,0 +1,17 @@
+# Changelog
+
+## MotW Raid Queue 1.1.1
+
+- The tank list starts empty. A list you already have is kept.
+
+## v2026.12.26, first set
+
+| Addon | Version |
+|---|---|
+| Cursive Octo | 2.4 |
+| MotW Raid Queue | 1.1.0 |
+| OctoFarm | 2.2.0 |
+| OctoQuests | 2.1.0 |
+| Rinse Octo | 3.0.0 |
+| Stockost | 1.2.1, plain and MultiAccount |
+| TigerWatch | 5.2.0 |

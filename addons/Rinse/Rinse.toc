@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Rinse Octo |cffc79c6e-Spit-|r
+## Author: Spit / Otari, version OctoForever : Tahkos
+## Version: 3.0.0
+## Notes: Dispell ton groupe et ton raid d'un clic. /rinse pour les options.
+## SavedVariables: RinseOctoDB
+
+Rinse.lua

@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: MotW Raid Queue Octo
+## Notes: Une touche : Epines sur les tanks, puis Marque sur le raid. /motw
+## Author: Tahkos
+## Version: 1.1.1
+## SavedVariables: MotWRaidQueueDB
+
+MotWRaidQueue.lua

@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: |cff33ff99Octo|rFarm
+## Notes: Herbes, minerais et coffres d'Octo sur la carte et la minimap
+## Author: Tahkos
+## Version: 2.2.0
+## Category: Map
+## SavedVariables: OctoFarmDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\HereBeDragons\HereBeDragons-2.0.lua
+Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
+
+Data.lua
+Icons.lua
+Core.lua
+Panel.lua
