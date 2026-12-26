@@ -4,19 +4,19 @@ Addons for **OctoWoW** on the **OctoForever** client (interface 16001), by Tahko
 
 [Français plus bas](#en-français)
 
-| Addon | What it does |
-|---|---|
-| [Cursive Octo](addons/Cursive) | Your DoTs and curses on every enemy, with haste. Warlocks |
-| [MotW Raid Queue](addons/MotWRaidQueue) | One key to buff the whole raid. Druids |
-| [OctoFarm](addons/OctoFarm) | Herbs, ore and chests on the map, custom zones included |
-| [OctoQuests](addons/OctoQuests) | Octo's custom quests in Questie |
-| [Rinse Octo](addons/Rinse) | Click to dispel, parties and raids |
-| [Stockost](addons/Stockost) | Sorted bags; bank and gold of all your characters |
-| [TigerWatch](addons/TigerWatch) | Tiger's Fury, Rake and Rip timers. Feral druids |
+| Addon | What it does | Download |
+|---|---|---|
+| [Cursive Octo](addons/Cursive) | Your DoTs and curses on every enemy, with haste. Warlocks | [zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Cursive.zip) |
+| [MotW Raid Queue](addons/MotWRaidQueue) | One key to buff the whole raid. Druids | [zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/MotWRaidQueue.zip) |
+| [OctoFarm](addons/OctoFarm) | Herbs, ore and chests on the map, custom zones included | [zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/OctoFarm.zip) |
+| [OctoQuests](addons/OctoQuests) | Octo's custom quests in Questie | [zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/OctoQuests.zip) |
+| [Rinse Octo](addons/Rinse) | Click to dispel, parties and raids | [zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Rinse.zip) |
+| [Stockost](addons/Stockost) | Sorted bags; bank and gold of all your characters | [zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Stockost.zip), [MultiAccount](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Stockost-MultiAccount.zip) |
+| [TigerWatch](addons/TigerWatch) | Tiger's Fury, Rake and Rip timers. Feral druids | [zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/TigerWatch.zip) |
 
 ## Install
 
-1. Download the zips you want from **Releases**, or `Octo-Addons-ALL.zip` for everything.
+1. Download the zips you want from the table above, or [Octo-Addons-ALL.zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Octo-Addons-ALL.zip) for everything. Click the name of an addon to read its page.
 2. Unzip into `Interface\AddOns`. You must get `AddOns\Stockost\Stockost.toc`, not one folder deeper.
 3. Restart the game.
 
@@ -61,7 +61,7 @@ Des addons pour **OctoWoW** sur le client **OctoForever**.
 - **Stockost** : sacs rangés, avec la banque et l'or de tous tes persos
 - **TigerWatch** : chronos de Tiger's Fury, Rake et Rip (druide féral)
 
-**Installation** : télécharge les zips dans **Releases** (ou `Octo-Addons-ALL.zip` pour tout avoir), décompresse-les dans `Interface\AddOns`, puis relance le jeu.
+**Installation** : télécharge les zips dans le tableau du haut (ou [Octo-Addons-ALL.zip](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Octo-Addons-ALL.zip) pour tout avoir). Clique sur le nom d'un addon pour lire sa fiche. Décompresse les zips dans `Interface\AddOns`, puis relance le jeu.
 
 **Stockost existe en deux versions** : la simple, et `Stockost-MultiAccount` si tu as plusieurs comptes. N'en installe qu'une seule.
 

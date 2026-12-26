@@ -1,5 +1,7 @@
 # TigerWatch
 
+**[Download the latest version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/TigerWatch.zip)** · [All the addons](https://github.com/Tahkos-sudo/octo-addons)
+
 Tiger's Fury, Rake and Rip timers for feral druids, as big icons you place where you want.
 
 - Only **your** debuffs: other druids' Rake and Rip do not show.

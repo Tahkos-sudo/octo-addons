@@ -1,5 +1,7 @@
 # Cursive Octo
 
+**[Download the latest version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Cursive.zip)** · [All the addons](https://github.com/Tahkos-sudo/octo-addons)
+
 Your DoTs and curses on every enemy at once, after [Cursive](https://github.com/pepopo978/Cursive) by Shagu and Pepopo, and its fork by Wayoff333 and OEVG.
 
 - One row per enemy: health, raid icon, your DoTs and their timers.

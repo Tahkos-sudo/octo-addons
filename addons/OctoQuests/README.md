@@ -1,5 +1,7 @@
 # OctoQuests
 
+**[Download the latest version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/OctoQuests.zip)** · [All the addons](https://github.com/Tahkos-sudo/octo-addons)
+
 Adds Octo's custom quests to Questie: **2,389 quests**, with their givers, objectives and 1,197 quest items.
 
 **Needs [Questie](https://github.com/Questie/Questie) and QuestieDB.** Nothing is changed in their files.

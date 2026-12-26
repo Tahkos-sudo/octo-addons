@@ -1,5 +1,7 @@
 # Rinse Octo
 
+**[Download the latest version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Rinse.zip)** · [All the addons](https://github.com/Tahkos-sudo/octo-addons)
+
 Dispels for parties and raids up to 40, after [Rinse](https://github.com/Otari98/Rinse) by Spit / Otari.
 
 - One small square per player. It lights up when that player has something **you** can remove; the border shows the type.

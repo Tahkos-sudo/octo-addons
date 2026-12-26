@@ -1,5 +1,7 @@
 # Stockost
 
+**[Download the latest version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Stockost.zip)** · **[MultiAccount version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/Stockost-MultiAccount.zip)** · [All the addons](https://github.com/Tahkos-sudo/octo-addons)
+
 One window for all your bags, sorted by category, after Bagshui by veechs.
 
 - Really new items glow until you point at them.

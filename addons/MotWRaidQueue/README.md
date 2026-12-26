@@ -1,5 +1,7 @@
 # MotW Raid Queue
 
+**[Download the latest version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/MotWRaidQueue.zip)** · [All the addons](https://github.com/Tahkos-sudo/octo-addons)
+
 One key to buff the raid: **Thorns** on your tanks, then **Mark of the Wild** on everyone who needs it. Each press casts on the next player.
 
 1. Pick a key: `/motw touche F8`, or Esc > Options > Keybindings > MotW Raid Queue.

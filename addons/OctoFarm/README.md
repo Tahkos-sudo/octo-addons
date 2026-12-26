@@ -1,5 +1,7 @@
 # OctoFarm
 
+**[Download the latest version](https://github.com/Tahkos-sudo/octo-addons/releases/latest/download/OctoFarm.zip)** · [All the addons](https://github.com/Tahkos-sudo/octo-addons)
+
 Herbs, ore and chests on the world map and minimap, Octo's custom zones included: about 20,900 nodes.
 
 - Left-click the minimap button for the filters, right-click to hide the minimap markers.
