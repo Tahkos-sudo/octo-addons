@@ -6,9 +6,9 @@
   the combat log from addons in combat:
 
     - WHO: enemies come from their nameplates. Each one keeps its row until it
-      is gone. This engine refuses to target a nameplate's enemy from an
-      addon button, but it lets us say WHERE a nameplate can be clicked:
-      while the mouse is on a row, that spot is the row. When an enemy leaves the screen, its
+      is gone. Rows cannot be clicked to target: this engine refuses it from an
+      addon button, and keeps a nameplate's clickable area close to the
+      nameplate (tried in game). Pointing at a row lights its enemy up. When an enemy leaves the screen, its
       nameplate is gone but its row stays: icons and timers then come from
       your own casts, until it dies, comes back, or the fight ends.
     - WHAT: the GAME draws your debuffs on each row (Blizzard's
@@ -576,109 +576,10 @@ local function PaintBeacon(now)
   beacon:Show()
 end
 
---[[-------------------------------------------------------------------------
-  Clicking a row
-
-  The game targets an enemy when its nameplate is clicked, and an addon may
-  say where that is (SetAllHitTestPoints). In combat it may do so only the
-  moment a nameplate appears. So every nameplate gets a "spot" of ours once,
-  and we move the spot: at rest it lies exactly where the game had put it,
-  and goes to the row while the mouse is on the list.
----------------------------------------------------------------------------]]
-
-local spots, mine = {}, false
-local clicks = { stuck = false }
-
-local function MoveSpot(spot, row)
-  if spot.on == (row or "home") then return end
-  if InCombatLockdown() and Safe(spot.frame.IsProtected, spot.frame) then clicks.stuck = true return end
-  local ok, err = pcall(function()
-    spot.frame:ClearAllPoints()
-    if row then spot.frame:SetAllPoints(row.btn) return end
-    for _, a in ipairs(spot.home) do
-      spot.frame:SetPoint(a.point, a.relativeTo or spot.plate, a.relativePoint or a.point, a.offsetX or 0, a.offsetY or 0)
-    end
-  end)
-  if ok then spot.on = row or "home" else spot.on = nil Note("click spot", err) end
-end
-
--- Give the nameplate our spot, if the game allows it now.
-local function TakeSpot(spot)
-  if not db.rowclick or not spot.home or #spot.home == 0 or mine then return end
-  if Safe(spot.plate.CanChangeHitTestPoints, spot.plate) == false then return end
-  spot.on = nil
-  MoveSpot(spot)
-  if spot.on ~= "home" then return end   -- never leave an enemy without a place to click
-  mine = true
-  spot.taken = Try("click area", spot.plate.SetAllHitTestPoints, spot.plate, spot.frame)
-  mine = false
-end
-
-local function Adopt(token)
-  local plate = Safe(C_NamePlate and C_NamePlate.GetNamePlateForUnit, token)
-  if not plate or not plate.SetAllHitTestPoints then return end
-  local spot = spots[plate]
-  if not spot then
-    spot = { plate = plate, frame = CreateFrame("Frame", nil, UIParent) }
-    spot.frame:EnableMouse(false)
-    spots[plate] = spot
-    -- The game, or a nameplate addon, sets its own area: that is the new
-    -- place at rest, and we take over again.
-    local function Follow(anchors)
-      if mine then return end
-      spot.home, spot.taken = anchors, false
-      TakeSpot(spot)
-    end
-    pcall(hooksecurefunc, plate, "SetHitTestPoints", function(_, anchors) Follow(anchors) end)
-    pcall(hooksecurefunc, plate, "SetAllHitTestPoints", function(_, to)
-      Follow({ { point = "TOPLEFT", relativeTo = to }, { point = "BOTTOMRIGHT", relativeTo = to } })
-    end)
-    pcall(hooksecurefunc, plate, "ClearAllHitTestPoints", function() Follow(nil) end)
-  end
-  spot.token = token
-  if not spot.home then
-    local anchors = Safe(plate.GetHitTestPoints, plate)
-    if type(anchors) == "table" and anchors[1] and anchors[1].relativeTo ~= spot.frame then spot.home = anchors end
-  end
-  if not spot.taken then TakeSpot(spot) end
-end
-
-local function AdoptAll()
-  if not ready or not db.rowclick then return end
-  for t = 1, TOKENS do if UnitExists("nameplate" .. t) then Adopt("nameplate" .. t) end end
-end
-
--- Hands the nameplates back as they were.
-local function DropSpots()
-  for _, spot in pairs(spots) do
-    if spot.taken then
-      MoveSpot(spot)
-      if Safe(spot.plate.CanChangeHitTestPoints, spot.plate) ~= false then
-        mine = true
-        if pcall(spot.plate.SetHitTestPoints, spot.plate, spot.home) then spot.taken = false end
-        mine = false
-      end
-    end
-  end
-end
-
 local function RowUnderMouse()
   for p = 1, db.maxrow do
     local row = rows[p]
     if row.key and row.btn:IsShown() and Safe(row.btn.IsMouseOver, row.btn) then return row end
-  end
-end
-
--- Every frame: the spots follow the mouse on and off the list.
-local onList = false
-local function PaintSpots()
-  hovered = RowUnderMouse()
-  if not hovered and not onList then return end
-  onList = hovered ~= nil and db.rowclick
-  local byToken = {}
-  if onList then for _, row in ipairs(rows) do if row.key and not row.away then byToken[row.unit] = row end end end
-  for _, spot in pairs(spots) do
-    if spot.taken then MoveSpot(spot, spot.token and byToken[spot.token]) end
   end
 end
 
@@ -759,7 +660,6 @@ local function Setup()
   for p = 1, MAX_ROWS do BuildRow(p) end
   ready = true
   Layout()
-  AdoptAll()
 end
 
 function LearnSpell(col, id)
@@ -876,7 +776,6 @@ local widgets = {}
 local function Apply()
   Layout()
   if testing then PaintDemo() end
-  if db.rowclick then AdoptAll() else DropSpots() end
 end
 
 local function RefreshPanel() for _, fn in ipairs(widgets) do fn() end end
@@ -940,11 +839,11 @@ local function BuildPanel()
   bar:SetHeight(28)
   local head = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   head:SetPoint("TOPLEFT", 12, -9)
-  head:SetText("Cursive Octo - Settings (v2.4)")
+  head:SetText("Cursive Octo - Settings (v2.5)")
   local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", 0, 0)
 
-  local left = { { "Show title", "title" }, { "Lock position", "locked" }, { "Click a row to target", "rowclick" }, { "Keep enemies out of sight", "keep" }, { "Also enemies not fighting", "all" },
+  local left = { { "Show title", "title" }, { "Lock position", "locked" }, { "Keep enemies out of sight", "keep" }, { "Also enemies not fighting", "all" },
     { "Always show current target", "target" }, { "Targeting arrow", "arrow" }, { "Raid icons", "marks" },
     { "Unit name", "names" }, { "Health number", "hp" }, { "Flash when expiring", "flash" }, { "Decimals under 10 s", "decimals" },
     { "Ghost icon when missing", "ghosts" } }
@@ -1002,7 +901,7 @@ local handlers, missing, blocked = {}, {}, {}
 
 -- The settings of the guild's warlock, as on his screenshots.
 local DEFAULTS = { scale = 1.2, width = 105, height = 16, icon = 19, mark = 16, spacing = 4, textsize = 9, timersize = 8, maxrow = 10,
-  title = true, locked = false, all = false, keep = true, rowclick = true, beacon = true, plates = false, plateicon = 18, platey = 4, target = true, arrow = true, marks = true, names = true, hp = true, flash = true,
+  title = true, locked = false, all = false, keep = true, beacon = true, plates = false, plateicon = 18, platey = 4, target = true, arrow = true, marks = true, names = true, hp = true, flash = true,
   decimals = false, ghosts = false, haste = true, immolate = false, timers = "auto" }
 
 function handlers.ADDON_LOADED(name)
@@ -1022,7 +921,7 @@ function handlers.PLAYER_LOGIN()
   ReadHaste()
   if InCombatLockdown() then Print("starts when combat ends.") else Setup() end
   if errors["aura container"] then Print("|cffff6060display problem|r: type /cursive debug and send the result.")
-  else Print("Octo v2.4 loaded. /cursive for options.") end
+  else Print("Octo v2.5 loaded. /cursive for options.") end
 end
 
 function handlers.PLAYER_REGEN_DISABLED()
@@ -1033,21 +932,17 @@ end
 function handlers.PLAYER_REGEN_ENABLED()
   if not ready then Setup() end
   Arrange()
-  clicks.stuck = false
-  AdoptAll()
 end
 
 handlers.PLAYER_TARGET_CHANGED = Arrange
 
 function handlers.NAME_PLATE_UNIT_ADDED(token)
-  if ready and type(token) == "string" and not IsSecret(token) then Adopt(token) end
   Arrange()
   for _, row in ipairs(rows) do if row.unit == token and not row.away then RefreshRow(row) end end
 end
 
 function handlers.NAME_PLATE_UNIT_REMOVED(token)
   if type(token) ~= "string" or IsSecret(token) then return end
-  for _, spot in pairs(spots) do if spot.token == token then spot.token = nil MoveSpot(spot) end end
   records[token .. ":" .. (serial[token] or 0)] = nil
   serial[token] = (serial[token] or 0) + 1
 end
@@ -1090,7 +985,6 @@ end
 
 local acc, sweep = 0, 0
 ev:SetScript("OnUpdate", function(_, elapsed)
-  if ready and not testing then PaintSpots() end
   acc = acc + (elapsed or 0)
   if acc < 0.1 or not ready then return end
   acc = 0
@@ -1098,6 +992,7 @@ ev:SetScript("OnUpdate", function(_, elapsed)
   if not testing then
     Arrange()
     for p = 1, db.maxrow do if rows[p].btn:IsShown() then PaintRow(rows[p], now) end end
+    hovered = RowUnderMouse()
     PaintBeacon(now)
   end
   if now - sweep > 5 then
@@ -1132,7 +1027,7 @@ SlashCmdList["CURSIVE"] = function(msg)
   elseif cmd == "debug" then
     local shown = 0
     for _, row in ipairs(rows) do if row.btn:IsShown() then shown = shown + 1 end end
-    Print(("v2.4 | ready %s | rows %d | drawn by the game %d of %d"):format(tostring(ready), shown, native.built, MAX_ROWS * #COLUMNS * 2))
+    Print(("v2.5 | ready %s | rows %d | drawn by the game %d of %d"):format(tostring(ready), shown, native.built, MAX_ROWS * #COLUMNS * 2))
     local plates, foes, fighting, tests = 0, 0, 0, 0
     for i = 1, TOKENS do
       local unit = "nameplate" .. i
@@ -1145,9 +1040,6 @@ SlashCmdList["CURSIVE"] = function(msg)
     end
     local away, alias = 0, 0
     for _, row in ipairs(rows) do if row.away then away = away + 1 if row.alias then alias = alias + 1 end end end
-    local taken, all = 0, 0
-    for _, spot in pairs(spots) do if spot.token then all = all + 1 if spot.taken then taken = taken + 1 end end end
-    Print(("  click on rows: %s | nameplates ready %d of %d | moves in combat: %s"):format(db.rowclick and "on" or "off", taken, all, clicks.stuck and "REFUSED" or "ok"))
     Print(("  out of sight: %d, health known for %d"):format(away, alias))
     Print(("  nameplates %d | attackable %d | fighting %d | wanted %d | you fight: %s"):format(plates, foes, fighting, tests, tostring(InCombatLockdown())))
     Print(("  spell haste read: %s | timers: %s"):format(haste and ("%.1f%%"):format(haste) or "no", db.timers))

@@ -175,19 +175,7 @@ ck("icones sur les mobs : coupees au depart",E("ROW(1).plate==nil"))
 X("CursiveOctoDB.plates=true Tick(1)"); ck("icones sur les mobs",(E("ROW(1).plate.shown"),E("ROW(1).plate.icons[1].text.text"),E("ROW(1).plate.icons[2].shown")),(True,"16",False))
 X("Del(1) Tick()"); ck("... partent avec la barre",(E("ROW(1).plate.shown"),E("Rows()")),(False,"1*"))
 
-# ------------------------------------------------ v2.4 : clic sur une ligne
-L=client(); E=L.eval; X=L.execute
-X("Add(1,{guid='Creature-1-a'}) Add(2,{guid='Creature-2-b'}) Target(1) Fight(true) Tick()")
-ck("souris ailleurs : on clique la vraie barre",(E("Spot(1)"),E("Spot(2)")),("barre","barre"))
-X("Mouse(2)"); ck("souris sur la liste : chaque mob se clique sur SA ligne",(E("Spot(1)"),E("Spot(2)")),("ligne 1","ligne 2"))
-X("Mouse()"); ck("souris partie : retour a la vraie barre",(E("Spot(1)"),E("Spot(2)")),("barre","barre"))
-X("Add(3,{guid='Creature-3-c'}) Tick() Mouse(3)"); ck("mob arrive en plein combat : cliquable aussi",E("Spot(3)"),"ligne 3")
-X("Del(2) Tick() Mouse(1)"); ck("mob hors champ : les autres ne se decalent pas",(E("Rows()"),E("Spot(1)"),E("Spot(3)")),("1 2* 3","ligne 1","ligne 3"))
-X("Mouse() BLIZZ=true local p=PL.nameplate1 local b2={} p.bar=b2 p:SetHitTestPoints({{point='TOPLEFT',relativeTo=b2},{point='BOTTOMRIGHT',relativeTo=b2}}) BLIZZ=false"); ck("le jeu change la zone en combat : on suit",E("Spot(1)"),"barre"); X("Mouse(1)"); ck("... et la ligne marche toujours",E("Spot(1)"),"ligne 1")
-X("Mouse() PL.nameplate3.guid='Creature-9-n' Tick() Mouse(1)"); ck("jamais deux mobs sur une ligne",(E("Rows()"),E("Spot(3)")),("1 2* 3* 3","ligne 4"))
-X("Mouse() BLIZZ=true PL.nameplate1:ClearAllHitTestPoints() BLIZZ=false Mouse(1)"); ck("barre rendue non cliquable par le jeu : respecte",E("PL.nameplate1.hit==nil"))
-L=client("PROT=true"); E=L.eval; X=L.execute; X("Add(1,{guid='Creature-1-a'}) Target(1) Fight(true) Tick() Mouse(1)"); ck("si le jeu refuse de bouger la zone : la vraie barre reste cliquable",E("Spot(1)"),"barre"); X("Mouse() Add(6,{guid='Creature-6-f'}) Tick()"); ck("... meme pour un mob qui arrive ensuite",E("Spot(6)"),"jeu"); X("CHAT={} S('debug')"); ck("... et debug le dit",E("table.concat(CHAT,' '):find('REFUSED')~=nil"))
-L=client(); E=L.eval; X=L.execute; X("Add(1,{guid='Creature-1-a'}) Target(1) Tick() CursiveOctoDB.rowclick=false S('') S('compare') S('compare') Mouse(1)"); ck("option coupee : barre rendue au jeu",E("Spot(1)"),"jeu")
-L=client("MakePlate=function() end"); E=L.eval; X=L.execute; X("Add(1) Target(1) Fight(true) Tick() Mouse(1)"); ck("client sans cette fonction : rien ne casse",E("Rows()"),"1")
+# les barres du jeu ne sont jamais touchees : leur zone cliquable reste la sienne
+L=client(); E=L.eval; X=L.execute; X("Add(1,{guid='Creature-1-a'}) Target(1) Fight(true) Tick() Mouse(1)"); ck("zone cliquable du jeu intacte",E("Spot(1)"),"jeu")
 L=client("HASTE=8"); L.execute("CHAT={} S('debug')"); print("\n".join(map(str,L.eval("CHAT").values())))
 print("ECHECS",fails) if fails else print("TOUT PASSE"); sys.exit(bool(fails))

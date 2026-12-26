@@ -1,5 +1,9 @@
 # Changelog
 
+## Cursive Octo 2.5
+
+- Clicking a row to target is gone: the client does not allow it. Pointing at a row still lights its enemy up.
+
 ## MotW Raid Queue 1.1.1
 
 - The tank list starts empty. A list you already have is kept.
