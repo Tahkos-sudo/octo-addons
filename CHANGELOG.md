@@ -1,5 +1,10 @@
 # Changelog
 
+## OctoQuests 2.1.2
+
+- A repeatable quest you had already turned in once is followed properly again: its points leave the map and the minimap when it is done, and its "?" shows.
+- Every 30 seconds, points left on a finished quest are cleared.
+
 ## OctoQuests 2.1.1
 
 - Fixes a Questie error at login (QuestieQuest.lua, "attempt to index field '?'"): the quests of Forever are now hidden before Questie draws anything, instead of asking it to redraw while it was still drawing.

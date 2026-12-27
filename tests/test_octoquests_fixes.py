@@ -14,6 +14,7 @@ M={ QuestieDB={QueryNPCSingle=function(i,k) return NPC[i] and NPC[i][k] end,Quer
  QuestLogCache={GetQuest=function(i) return QL[i] end}, ActiveQuests={Get=function(i) return ACTIVE[i] end,Iterate=function() return pairs(ACTIVE) end},
  QuestEventHandler={QuestTurnedIn=function(i) LOG[#LOG+1]="rendue"..i ACTIVE[i]=nil end,QuestRemoved=function(i) LOG[#LOG+1]="retiree"..i ACTIVE[i]=nil end},
  AvailableQuests={RemoveQuest=function(i) LOG[#LOG+1]="nettoyee"..i M.QuestieMap.questIdFrames[i]=nil end}, QuestieMap={questIdFrames={}},
+ QuestieCompat={IsQuestFlaggedCompleted=function(i) return C_QuestLog.IsQuestFlaggedCompleted(i) end},
  ZoneDB={GetDungeonLocation=function(_,a) return DG[a] end},
  QuestieQuest={PopulateQuestLogInfo=function(self,q) SEEN=q end,private={objectiveSpawnListCallTable={item=function() return LIST end}}} }
 DG={[2017]={{139,26.52,10.36},{139,41.45,17.74}},[1581]={{40,42.5,71.7}}}

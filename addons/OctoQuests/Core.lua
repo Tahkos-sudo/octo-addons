@@ -165,7 +165,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
 
   if event == "PLAYER_LOGIN" then
     if injected then
-      Print(("v2.1.1 : %d quetes d'Octo et %d objets de quete ajoutes a Questie.")
+      Print(("v2.1.2 : %d quetes d'Octo et %d objets de quete ajoutes a Questie.")
         :format(Count(ns.quests), Count(ns.items)))
     else
       Print("|cffff6060inactif|r : " .. tostring(lastError))

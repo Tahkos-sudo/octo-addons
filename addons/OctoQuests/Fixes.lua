@@ -14,11 +14,15 @@
   4. CARTES RECADREES. Redridge, Eastern Plaguelands, Mulgore et Stonetalon
      n'ont pas le meme cadre sur Octo que dans la base de Questie. Les
      positions sont corrigees dans les donnees ; ici, les entrees de donjon.
+  5. QUETE REPRISE. Une quete repetable deja rendue reste "terminee" pour le
+     serveur. Questie ignore alors sa progression : ses points restent une
+     fois l'objectif fini, et le "?" n'apparait pas. Si elle est dans le
+     journal, elle est a refaire : on le lui dit.
 ---------------------------------------------------------------------------]]
 
 local ADDON, ns = ...
 
-local fixes = { installed = false, reordered = 0, trimmed = 0, closed = 0, missing = {} }
+local fixes = { installed = false, reordered = 0, trimmed = 0, closed = 0, reopened = 0, missing = {} }
 ns.fixes = fixes
 
 -- Dessins en cours. Un dessin plante ne rend jamais la main : on l'oublie apres 20 s.
@@ -160,6 +164,7 @@ end
 -- Toutes les 30 s : une quete que Questie suit mais que le journal n'a plus, deux fois de suite.
 function fixes.Patrol()
   if not (Questie and Questie.started and ActiveQuests and ActiveQuests.Iterate) then return end
+  pcall(fixes.Leftovers)
   local gone = {}
   local ok = pcall(function()
     for id in ActiveQuests.Iterate() do if not OnQuest(id) then gone[id] = true end end
@@ -173,6 +178,51 @@ function fixes.Patrol()
     end
   end
   absent = gone
+end
+
+--[[ 5. Quete reprise ------------------------------------------------------]]
+
+local again, stale, swept = {}, {}, {}
+
+local function InLog(id)
+  local ok, on = pcall(C_QuestLog.IsOnQuest, id)
+  return ok and on == true
+end
+
+-- "false" est le mot de Questie pour une quete a refaire malgre l'avis du jeu.
+-- Juste apres un rendu, elle peut etre encore un instant dans le journal : on n'y touche pas.
+function fixes.Reopen(id)
+  local complete = Questie and Questie.db and Questie.db.char and Questie.db.char.complete
+  if not complete or not id or seen[id] or turned[id] or not InLog(id) then return end
+  if complete[id] then
+    complete[id] = false
+    if not again[id] then fixes.reopened = fixes.reopened + 1 end
+  end
+  again[id] = true
+end
+
+-- Filet : des points d'objectif sur une quete finie, vus deux passages de suite.
+function fixes.Leftovers()
+  local QuestieQuest = Module("QuestieQuest")
+  if not (QuestieQuest and QuestieQuest.UpdateQuest and QuestieMap and QuestieMap.GetFramesForQuest) or fixes.Drawing() then return end
+  local now = {}
+  for id, acceptance in ActiveQuests.Iterate() do
+    local quest = type(acceptance) == "table" and acceptance.quest
+    if quest and quest.IsComplete and InLog(id) and quest:IsComplete() == 1 then
+      for _, frame in pairs(QuestieMap:GetFramesForQuest(id)) do
+        local goal = frame.data and frame.data.ObjectiveData
+        if goal and not goal.isSpecial and not goal.IsPartyObjective then now[id] = true break end
+      end
+    end
+  end
+  for id in pairs(now) do
+    if stale[id] and (swept[id] or 0) < 3 then
+      swept[id] = (swept[id] or 0) + 1
+      now[id] = nil
+      QuestieQuest:UpdateQuest(id)
+    end
+  end
+  stale = now
 end
 
 --[[ Mise en place ---------------------------------------------------------]]
@@ -204,6 +254,34 @@ function fixes.Install()
       original(...)
       if ns.ghosts and ns.ghosts.Early then pcall(ns.ghosts.Early) end
     end
+  end
+
+  -- Avant chaque mise a jour d'une quete du journal.
+  local lifecycle = Module("QuestLifecycle")
+  local function Before(mod, name, read)
+    local original = mod and mod[name]
+    if type(original) ~= "function" then return end
+    mod[name] = function(self, what, ...)
+      pcall(fixes.Reopen, read(what))
+      return original(self, what, ...)
+    end
+  end
+  local function Same(id) return id end
+  Before(lifecycle, "UpdateQuest", Same)
+  Before(QuestieQuest, "UpdateQuest", Same)
+  Before(QuestieQuest, "AddToQuestLog", function(quest) return type(quest) == "table" and quest.Id or nil end)
+  -- Le "?" demande aussi l'avis du jeu, par une fonction de Questie : elle seule
+  -- voit un C_QuestLog qui tient compte des quetes reprises. Celui du jeu n'est pas touche.
+  local compat = Module("QuestieCompat")
+  local ask = compat and compat.IsQuestFlaggedCompleted
+  if type(ask) == "function" and type(setfenv) == "function" then
+    local log = setmetatable({ IsQuestFlaggedCompleted = function(id)
+      if again[id] and not seen[id] and not turned[id] and InLog(id) then return false end
+      return C_QuestLog.IsQuestFlaggedCompleted(id)
+    end }, { __index = C_QuestLog })
+    pcall(setfenv, ask, setmetatable({ C_QuestLog = log }, { __index = _G }))
+  else
+    fixes.missing[#fixes.missing + 1] = "quete reprise"
   end
 
   -- Savoir quand Questie est en train de poser des points. Pas de pcall : le
