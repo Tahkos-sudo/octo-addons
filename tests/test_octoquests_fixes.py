@@ -10,8 +10,8 @@ function Fire(e,...) for _,f in ipairs(FR) do if f.e[e] then f.h(f,e,...) end en
 HOOK={} function hooksecurefunc(n,f) HOOK[n]=f end function GetQuestReward() end function GetQuestID() return QID end
 NPC={[1]={name="Kobold Worker",minLevel=5},[2]={name="Kobold",minLevel=30},[3]={name="Big Kobold",minLevel=12},[9]={name="Quest Trigger",minLevel=1}} ITEM={[7]={name="Red Rose"},[8]={name="Red Rose Petal"}}
 QL={} ACTIVE={} ONQ={} FLAG={}
-M={ QuestieDB={QueryNPCSingle=function(i,k) return NPC[i] and NPC[i][k] end,QueryItemSingle=function(i,k) return ITEM[i] and ITEM[i][k] end,QueryObjectSingle=function() end,QueryQuestSingle=function(i,k) return 8 end},
- QuestLogCache={GetQuest=function(i) return QL[i] end}, ActiveQuests={Get=function(i) return ACTIVE[i] end,Iterate=function() return pairs(ACTIVE) end},
+M={ QuestieDB={IsComplete=function() return 0 end,QueryNPCSingle=function(i,k) return NPC[i] and NPC[i][k] end,QueryItemSingle=function(i,k) return ITEM[i] and ITEM[i][k] end,QueryObjectSingle=function() end,QueryQuestSingle=function(i,k) return 8 end},
+ QuestLogCache={questLog_DO_NOT_MODIFY=QL,GetQuest=function(i) return QL[i] end}, ActiveQuests={Get=function(i) return ACTIVE[i] end,Iterate=function() return pairs(ACTIVE) end},
  QuestEventHandler={QuestTurnedIn=function(i) LOG[#LOG+1]="rendue"..i ACTIVE[i]=nil end,QuestRemoved=function(i) LOG[#LOG+1]="retiree"..i ACTIVE[i]=nil end},
  AvailableQuests={RemoveQuest=function(i) LOG[#LOG+1]="nettoyee"..i M.QuestieMap.questIdFrames[i]=nil end}, QuestieMap={questIdFrames={}},
  QuestieCompat={IsQuestFlaggedCompleted=function(i) return C_QuestLog.IsQuestFlaggedCompleted(i) end},

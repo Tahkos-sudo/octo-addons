@@ -1,5 +1,11 @@
 # Changelog
 
+## OctoQuests 2.1.3
+
+- No more "?" on a quest you just took when the game sends no objectives for it but the database knows some.
+- `/oq taille 90` sets the size of the points on the map, in percent (60 at first).
+- `/oq journal` says, for each quest in your log, why it has a "?" or not.
+
 ## OctoQuests 2.1.2
 
 - A repeatable quest you had already turned in once is followed properly again: its points leave the map and the minimap when it is done, and its "?" shows.

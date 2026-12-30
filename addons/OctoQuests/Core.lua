@@ -165,7 +165,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
 
   if event == "PLAYER_LOGIN" then
     if injected then
-      Print(("v2.1.2 : %d quetes d'Octo et %d objets de quete ajoutes a Questie.")
+      Print(("v2.1.3 : %d quetes d'Octo et %d objets de quete ajoutes a Questie.")
         :format(Count(ns.quests), Count(ns.items)))
     else
       Print("|cffff6060inactif|r : " .. tostring(lastError))
@@ -320,6 +320,38 @@ SlashCmdList["OCTOQUESTS"] = function(msg)
     Print(OctoQuestsDB.allLevels and "tous les mobs sont montres, meme trop forts. Fais /reload."
       or "les mobs trop forts pour la quete sont caches. Fais /reload.")
 
+  elseif cmd == "taille" or cmd == "size" then
+    local profile = Questie and Questie.db and Questie.db.profile
+    if not profile then Print("Questie n'est pas pret.") return end
+    local size = tonumber((val:gsub("%%", "")))
+    if size and size >= 20 and size <= 300 then
+      profile.globalScale = size / 100
+      local ok, map = pcall(QuestieLoader.ImportModule, QuestieLoader, "QuestieMap")
+      if ok and map and map.RescaleIcons then pcall(map.RescaleIcons, map) end
+    elseif val ~= "" then
+      Print("donne une taille de 20 a 300, par exemple /oq taille 90")
+      return
+    end
+    Print(("points de la carte : %d %% (60 %% a l'origine)"):format(profile.globalScale * 100 + 0.5))
+
+  elseif cmd == "journal" then
+    -- Pourquoi une quete a un "?" : ce que dit le jeu, et ce qu'en fait Questie.
+    local okDB, db = pcall(QuestieLoader and QuestieLoader.ImportModule, QuestieLoader, "QuestieDB")
+    for i = 1, C_QuestLog.GetNumQuestLogEntries() or 0 do
+      local info = C_QuestLog.GetInfo(i)
+      if info and not info.isHeader and info.questID then
+        local id = info.questID
+        local okO, rows = pcall(C_QuestLog.GetQuestObjectives, id)
+        local okC, state = pcall(okDB and db and db.IsComplete, id)
+        local quest = okDB and db and db.GetQuest and db.GetQuest(id)
+        Print(("%d %s | jeu : %d objectifs, %s | base : %s | Questie : %s%s"):format(id, tostring(info.title),
+          okO and rows and #rows or 0, ns.fixes and ns.fixes.GameSaysDone(id) and "finie" or "en cours",
+          quest and #(quest.ObjectiveData or {}) or "inconnue",
+          okC and (state == 1 and "|cffffd100?|r" or state == -1 and "ratee" or "en cours") or "erreur",
+          ns.fixes and ns.fixes.held[id] and " (faux ? retire)" or ""))
+      end
+    end
+
   elseif cmd == "reapply" then
     applied = false
     if Apply() then
@@ -335,6 +367,8 @@ SlashCmdList["OCTOQUESTS"] = function(msg)
     Print("  /oq zones         - correspondances de zones trouvees")
     Print("  /oq rezones       - recalculer les correspondances de zones")
     Print("  /oq fantomes      - quetes de Forever masquees (on | off | <id>)")
+    Print("  /oq taille <n>    - taille des points de la carte, en % (60 a l'origine)")
+    Print("  /oq journal       - pourquoi une quete a un ? ou non")
     Print("  /oq niveaux       - cacher ou montrer les mobs trop forts pour la quete")
     Print("  /oq reapply       - reenregistrer aupres de QuestieDB")
   end

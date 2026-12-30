@@ -18,6 +18,9 @@
      serveur. Questie ignore alors sa progression : ses points restent une
      fois l'objectif fini, et le "?" n'apparait pas. Si elle est dans le
      journal, elle est a refaire : on le lui dit.
+  6. FAUX "?". Sans aucun objectif dans le journal, Questie croit la quete
+     finie : vrai pour une livraison, faux si le jeu n'a pas transmis les
+     objectifs. Si la base en connait, seul l'avis du jeu compte.
 ---------------------------------------------------------------------------]]
 
 local ADDON, ns = ...
@@ -225,6 +228,58 @@ function fixes.Leftovers()
   stale = now
 end
 
+--[[ 6. Faux "?" -----------------------------------------------------------]]
+
+local held = {}        -- quetes que Questie croyait finies
+fixes.held = held
+
+function fixes.GameSaysDone(id)
+  for _, name in ipairs({ "IsComplete", "ReadyForTurnIn" }) do
+    local ok, done = pcall(C_QuestLog[name], id)
+    if ok and done then return true end
+  end
+  return false
+end
+
+-- Reste-t-il quelque chose a faire d'apres la base ? Un objet deja en sac est une livraison.
+local function WorkLeft(quest)
+  for _, data in pairs(quest.ObjectiveData or {}) do
+    if data.Type ~= "item" then return true end
+    if data.Id and data.Id ~= quest.sourceItemId then
+      local ok, count = pcall(C_Item and C_Item.GetItemCount or GetItemCount, data.Id)
+      if ok and count == 0 then return true end
+    end
+  end
+  return false
+end
+
+function fixes.NotReallyDone(id)
+  local log = QuestLogCache and QuestLogCache.questLog_DO_NOT_MODIFY
+  local entry = log and log[id]
+  if not entry or entry.isComplete ~= 1 or next(entry.objectives or {}) or fixes.GameSaysDone(id) then return false end
+  local quest = QuestieDB.GetQuest(id)
+  return quest and WorkLeft(quest) or false
+end
+
+-- Le journal de Questie ne verra pas la vraie fin (deja "finie" pour lui) : on la guette.
+function fixes.CheckHeld()
+  local QuestieQuest = Module("QuestieQuest")
+  for id in pairs(held) do
+    if not InLog(id) then held[id] = nil
+    elseif not fixes.NotReallyDone(id) then
+      held[id] = nil
+      if QuestieQuest and ActiveQuests.Get(id) then pcall(QuestieQuest.UpdateQuest, QuestieQuest, id) end
+    end
+  end
+end
+
+local checking = false
+local function CheckSoon()
+  if checking or not next(held) then return end
+  checking = true
+  C_Timer.After(1, function() checking = false fixes.CheckHeld() end)
+end
+
 --[[ Mise en place ---------------------------------------------------------]]
 
 function fixes.Install()
@@ -240,7 +295,8 @@ function fixes.Install()
     local original = QuestieQuest.PopulateQuestLogInfo
     QuestieQuest.PopulateQuestLogInfo = function(self, quest, ...)
       if quest then pcall(FixOrder, quest) end
-      return original(self, quest, ...)
+      original(self, quest, ...)
+      if quest and held[quest.Id] then quest.isComplete = nil end
     end
   else
     fixes.missing[#fixes.missing + 1] = "ordre des objectifs"
@@ -254,6 +310,19 @@ function fixes.Install()
       original(...)
       if ns.ghosts and ns.ghosts.Early then pcall(ns.ghosts.Early) end
     end
+  end
+
+  if QuestieDB.IsComplete and QuestLogCache and QuestLogCache.questLog_DO_NOT_MODIFY then
+    local original = QuestieDB.IsComplete
+    QuestieDB.IsComplete = function(id)
+      local state = original(id)
+      if state ~= 1 then return state end
+      local ok, wrong = pcall(fixes.NotReallyDone, id)
+      if ok and wrong then held[id] = true return 0 end
+      return state
+    end
+  else
+    fixes.missing[#fixes.missing + 1] = "faux ?"
   end
 
   -- Avant chaque mise a jour d'une quete du journal.
@@ -339,8 +408,10 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("QUEST_COMPLETE")
 f:RegisterEvent("QUEST_TURNED_IN")
+f:RegisterEvent("QUEST_LOG_UPDATE")
 f:SetScript("OnEvent", function(_, event, id)
-  if event == "QUEST_COMPLETE" then rendering = GetQuestID and GetQuestID() or nil
+  if event == "QUEST_LOG_UPDATE" then CheckSoon()
+  elseif event == "QUEST_COMPLETE" then rendering = GetQuestID and GetQuestID() or nil
   elseif id then seen[id] = true C_Timer.After(6, function() Sweep(id) end) end
 end)
 
