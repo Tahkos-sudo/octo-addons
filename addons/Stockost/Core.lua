@@ -19,6 +19,8 @@ local DEFAULTS = {
   stackEmpty = true,   -- une seule case vide, portant le nombre
   showKeyring = false,
   replaceBags = true,   -- remplacer les sacs de Blizzard
+  auto = {},            -- lieu -> false : ne pas ouvrir la fenetre la
+  report = true,        -- bilan en quittant un marchand
   bankBags = {},
   chars = {},          -- une fiche par personnage : banque, sacs, or
   schema = 0,
@@ -206,6 +208,7 @@ function ns.Swallow(frame, name)
 end
 
 function ns.ConsumeWantOpen()
+  if ns.Settle() then wantToggle = false return end
   if not wantToggle then return end
   wantToggle = false
   pcall(ns.Toggle)
@@ -232,7 +235,8 @@ function ns.HookBlizzardBags()
   local function open()
     if ns.db.replaceBags and not ns.IsShown() then pcall(ns.Toggle) end
   end
-  local function close()
+  local function close(frame)
+    if ns.GameCloses(frame) then return end
     if ns.db.replaceBags and ns.IsShown() then pcall(ns.Toggle) end
   end
   if type(OpenAllBags) == "function" then hooksecurefunc("OpenAllBags", open) end
@@ -255,6 +259,13 @@ SlashCmdList["STOCKOST"] = function(msg)
     else
       Print(ns.IsShown() and "fenetre ouverte." or "fenetre fermee.")
     end
+
+  elseif cmd == "auto" then
+    ns.AutoCommand(val)
+
+  elseif cmd == "bilan" or cmd == "report" then
+    ns.db.report = not ns.db.report
+    Print("bilan en quittant un marchand : " .. (ns.db.report and "oui" or "non"))
 
   elseif cmd == "apprendre" or cmd == "learn" then
     ns.LearnStart()
@@ -426,6 +437,8 @@ SlashCmdList["STOCKOST"] = function(msg)
     Print("  /bs vu              eteindre le halo de tous les objets nouveaux")
     Print("  /bs persos          sacs, banque et or de tous tes persos")
     Print("  /bs supprimer Nom   retirer un perso de la liste")
+    Print("  /bs auto hv         ouvrir ou non la fenetre a cet endroit")
+    Print("  /bs bilan           bilan en quittant un marchand, ou non")
     Print("  /bs vides           afficher ou non les cases vides")
     Print("  /bs etaler          regrouper les cases vides ou les etaler")
     Print("  /bs cles            inclure le porte-cles")

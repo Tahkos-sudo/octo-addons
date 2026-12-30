@@ -2,7 +2,7 @@
 ## Title: |cff33ff99Stock|rost
 ## Notes: Inventaire par categories, une seule fenetre. Reecriture moderne.
 ## Author: Tahkos
-## Version: 1.2.1
+## Version: 1.3.0
 ## SavedVariables: StockostDB, BagshuiDB
 
 Accounts.lua
@@ -11,4 +11,5 @@ Rules.lua
 Items.lua
 Discover.lua
 Ui.lua
+Visit.lua
 Core.lua

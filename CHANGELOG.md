@@ -1,5 +1,10 @@
 # Changelog
 
+## Stockost 1.3
+
+- Opens by itself at a merchant, the bank, the auction house, the mailbox and in a trade. It closes as you leave, unless you had opened it yourself. `/bs auto hv` turns one of them off.
+- Leaving a merchant, the chat says what the visit earned or cost. `/bs bilan` turns it off.
+
 ## OctoQuests 2.1.3
 
 - No more "?" on a quest you just took when the game sends no objectives for it but the database knows some.

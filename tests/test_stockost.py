@@ -619,4 +619,4 @@ if fails:
     print("=== ECHEC ===")
     for x in fails: print("  - " + x)
     sys.exit(1)
-print("=== STOCKOST v1.2.1 VALIDE ===")
+print("=== STOCKOST v1.3.0 VALIDE ===")
